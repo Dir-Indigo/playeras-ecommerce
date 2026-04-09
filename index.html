@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tropical Tees | Playeras con Estilo</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Supabase Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.42.0/dist/umd/supabase.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="animated-bg"></div>
+
+    <header>
+        <nav class="container">
+            <div class="logo" id="goToHome">
+                <i class="fas fa-palm-tree"></i>
+                <span>Tropical<span>Tees</span></span>
+            </div>
+            <div class="nav-actions">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Buscar playeras...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <button id="cartBtn" class="icon-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartCount" class="badge">0</span>
+                </button>
+                <button id="adminBtn" class="icon-btn">
+                    <i class="fas fa-user-shield"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Home View -->
+        <section id="homeView" class="view">
+            <div class="hero">
+                <h1>Vibras Tropicales en Cada Playera</h1>
+                <p>Diseños exclusivos para tu Próxima Aventura</p>
+            </div>
+            <div id="productList" class="grid-products">
+                <!-- Products will be loaded here -->
+                <div class="loader">Cargando paraíso...</div>
+            </div>
+        </section>
+
+        <!-- Admin Login View -->
+        <section id="adminLoginView" class="view hidden">
+            <div class="card login-card">
+                <h2>Panel de Administración</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="loginPass" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard View -->
+        <section id="adminDashboardView" class="view hidden">
+            <div class="admin-header">
+                <h2>Panel de Control</h2>
+                <button id="logoutBtn" class="btn-secondary">Cerrar Sesión</button>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="tabProducts">Productos</button>
+                <button class="tab-btn" data-tab="tabOrders">Pedidos</button>
+            </div>
+
+            <div id="tabProducts" class="tab-content">
+                <div class="actions">
+                    <button id="addNewBtn" class="btn-primary">Nueva Playera</button>
+                </div>
+                <div class="table-container">
+                    <table id="productsTable">
+                        <thead>
+                            <tr>
+                                <th>Imagen</th>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tabOrders" class="tab-content hidden">
+                <div class="table-container">
+                    <table id="ordersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>WhatsApp</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="modalOverlay" class="overlay hidden">
+        <!-- Cart Modal -->
+        <div id="cartModal" class="modal hidden">
+            <div class="modal-header">
+                <h3>Tu Carrito</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="cartItems" class="cart-items"></div>
+            <div class="cart-footer">
+                <div class="total-row">
+                    <span>Total:</span>
+                    <span id="cartTotal">0.00 Bs.</span>
+                </div>
+                <button id="checkoutBtn" class="btn-primary full-width">Finalizar Compra</button>
+            </div>
+        </div>
+
+        <!-- Checkout Form Modal -->
+        <div id="checkoutModal" class="modal hidden">
+            <div class="modal-header">
+                <h3>Datos de Entrega</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="checkoutForm" class="modal-body">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="custName" required>
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp</label>
+                    <input type="tel" id="custWhatsApp" placeholder="e.g. 78912345" required>
+                </div>
+                <div class="form-group">
+                    <label>Ciudad</label>
+                    <input type="text" id="custCity" required>
+                </div>
+                <div class="form-group">
+                    <label>Dirección Exacta</label>
+                    <textarea id="custAddress" rows="3" required></textarea>
+                </div>
+                <p class="info-text"><i class="fas fa-info-circle"></i> Coordinaremos el pago por WhatsApp (Efectivo o QR).</p>
+                <button type="submit" class="btn-primary full-width">Confirmar Pedido</button>
+            </form>
+        </div>
+
+        <!-- Order Success Modal -->
+        <div id="successModal" class="modal hidden text-center">
+            <div class="modal-body">
+                <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+                <h3>¡Pedido Recibido!</h3>
+                <p>Te contactaremos por WhatsApp para coordinar el pago y la entrega.</p>
+                <button id="closeSuccess" class="btn-primary">Volver a la Tienda</button>
+            </div>
+        </div>
+
+        <!-- Product Form Modal (Admin) -->
+        <div id="productFormModal" class="modal hidden">
+            <div class="modal-header">
+                <h3 id="formTitle">Agregar Producto</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="productForm" class="modal-body">
+                <input type="hidden" id="prodId">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="prodNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="prodDesc" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Precio (Bs.)</label>
+                    <input type="number" id="prodPrecio" required>
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="number" id="prodStock" required>
+                </div>
+                <div class="form-group">
+                    <label>URL de Imagen</label>
+                    <input type="text" id="prodImagen" placeholder="https://..." required>
+                </div>
+                <button type="submit" class="btn-primary full-width">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Tropical Tees. Hecho con <i class="fas fa-heart"></i> en Bolivia.</p>
+        </div>
+    </footer>
+
+    <script src="app.js?v=3"></script>
+</body>
+</html>
